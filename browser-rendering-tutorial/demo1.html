@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <button id="btn1">点击开始</button>
+
+    <button id="btn2">自动点击事件测试按钮</button>
+
+    <pre>
+
+# 完整代码输出顺序
+> 点击 `btn1`
+```
+----开始----
+自动点击事件测试按钮被点击了
+----结束----
+----Promise.resolve----
+// 500ms之后
+----setTimeout----
+```
+
+## 核心问题：`element.click()` 是什么？
+`b2.click()` 是 **JS 同步方法调用**，**不是浏览器原生用户点击的宏任务**！
+- 真实用户鼠标点击按钮：浏览器收到硬件输入 → 生成**UI事件宏任务**，进入宏任务队列。
+- 代码调用 `dom.click()`：**同步派发事件，直接执行事件处理函数，不会进宏任务队列**，就是普通的函数调用，在当前调用栈立刻跑。
+
+> ⚠️非常高频面试坑：`dom.click()` ≠ 用户真实点击。
+
+## 逐行执行流程（点击btn1，进入 b1.onclick 回调，调用栈启动）
+```js
+console.log("----开始----");                 // 同步打印
+
+setTimeout(() => console.log("----setTimeout----"), 500); 
+// 把回调放入定时器宏任务队列，500ms后才可以被取走，现在不执行
+
+b2.click(); 
+// ✅同步触发b2的onclick，直接执行b2.onclick函数，同步打印：自动点击事件测试按钮被点击了
+// 这一步完全是同步函数调用，不经过事件循环队列！
+
+Promise.resolve().then(() => console.log("----Promise.resolve----"));
+// Promise.then回调，加入**微任务队列**
+
+console.log("----结束----");                // 同步打印
+```
+
+1. **同步调用栈执行完毕**，此时打印：
+`----开始----` → `自动点击事件测试按钮被点击了` → `----结束----`
+2. 调用栈空，执行本轮所有微任务：打印 `----Promise.resolve----`
+3. 本轮事件循环结束。等待宏任务；500ms到，执行 setTimeout 宏任务，打印 `----setTimeout----`
+
+---
+
+# 区分两种点击（重中之重）
+## 1. JS代码：`b2.click()` 编程式触发
+- 行为：**同步调用事件处理函数**，直接在当前调用栈执行，**不走宏任务队列，不经过事件循环**。
+- 相当于：直接调用 `b2.onclick()`。
+- 不会产生新宏任务。
+
+## 2. 用户真实鼠标点击按钮（物理点击）
+1. 浏览器底层硬件输入，生成 **UI事件宏任务**，放入**宏任务队列**。
+2. 当前JS调用栈清空后，事件循环从宏任务队列取出这个UI事件任务。
+3. 执行事件回调（onclick）。
+
+> UI事件（click、keydown、mousemove）属于**宏任务源**，和 setTimeout、网络IO 同属于宏任务。
+> 宏任务之间没有固定优先级，浏览器内部按队列入队顺序执行。
+
+### 宏任务源分类（浏览器）
+1. 定时器：`setTimeout / setInterval`
+2. 网络IO：fetch、XHR完成回调
+3. UI事件：click、mouse、keyboard 用户交互事件
+4. 渲染相关：requestAnimationFrame（特殊，在宏任务执行完，微任务清空之后，渲染之前执行）
+
+> 宏任务执行顺序：**一次事件循环只取一个宏任务执行**；执行完该宏任务所有同步代码，然后清空全部微任务；之后才会做页面渲染，再取下一个宏任务。
+
+# 事件循环标准流程回顾（浏览器）
+1. 从宏任务队列取出**一个**宏任务，压入调用栈执行。
+2. 执行同步JS，遇到异步：
+- Promise.then → 推入**微任务队列**
+- setTimeout/网络/真实UI点击 → 推入**宏任务队列**
+3. **调用栈清空后，循环消费全部微任务队列（微任务内部新增微任务也全部执行完）**
+4. 微任务队列为空，执行 rAF，然后页面重绘重排。
+5. 回到步骤1，取下一个宏任务。
+
+> 注意：`dom.click()` 不会新增宏任务，它就在步骤1当前正在跑的这个宏任务内部同步执行。
+
+## 把代码改造成真实用户两次点击，方便对比
+把代码修改，去掉 `b2.click()`，手动先后点 btn1，再手动点 btn2：
+```js
+// b1.onclick内部不再调用 b2.click()
+b1.onclick = function () {
+console.log("----开始----");
+setTimeout(() => console.log("----setTimeout----"), 500);
+Promise.resolve().then(() => console.log("----Promise.resolve----"));
+console.log("----结束----");
+};
+```
+操作：先点btn1，立刻手动点btn2。
+此时：
+1. btn1点击是第一个UI宏任务，执行完同步，跑完微任务。
+2. btn2点击是第二个UI宏任务，在宏任务队列排队，等上一个宏任务+微任务全部结束之后，才打印b2的日志。
+
+输出顺序：
+```
+----开始----
+----结束----
+----Promise.resolve----
+自动点击事件测试按钮被点击了
+//500ms后
+----setTimeout----
+```
+> 这才是UI事件宏任务的真实表现。
+
+# 面试高频问题总结
+1. Q：`element.click()` 触发的onclick回调是宏任务吗？
+A：**不是，同步执行，普通函数调用，不进任何队列**。只有用户真实交互产生的点击才生成UI宏任务。
+
+2. Q：真实用户click事件属于什么？优先级？
+A：属于**宏任务源**；和setTimeout同属于宏任务队列，**没有更高优先级，遵循FIFO，一次循环只拿一个宏任务执行**。
+
+3. Q：微任务和UI宏任务谁先执行？
+A：**一个宏任务执行完，必定先清空全部微任务，才会处理下一个UI宏任务**。
+
+# 快速记忆
+- `dom.click()`：🚀同步，原地跑，不走队列
+- 用户鼠标点击：📦UI宏任务，进宏任务队列，等事件循环调度
+
+如果你需要，我可以给你一个经典坑题：`click + click() + Promise + setTimeout` 综合面试题。
+    </pre>
+
+    <script>
+      const b1 = document.querySelector("#btn1");
+      const b2 = document.querySelector("#btn2");
+      b2.onclick = function () {
+        console.log("自动点击事件测试按钮被点击了");
+      };
+      b1.onclick = function () {
+        console.log("----开始----");
+
+        setTimeout(() => console.log("----setTimeout----"), 3000);
+
+        // 点击b2按钮
+        // b2.click();
+
+        Promise.resolve().then(() => console.log("----Promise.resolve----"));
+
+        console.log("----结束----");
+      };
+    </script>
+  </body>
+</html>

@@ -64,6 +64,19 @@
 
     <CodeRunner :initial-code="aop" />
 
+    <div class="highlight-box">
+      <strong>💡 和装饰器的区别：</strong>代码上它们都是"包裹函数"，区别在<strong>意图</strong>——装饰器是"给某个函数加能力"，AOP 是"把横切关注点抽离出来集中管理"。
+      上面的 <code>withAOP</code> 只是手动逐个包裹，还没体现 AOP 真正的威力。完整意义的 AOP 还需要两个装饰器不具备的概念：
+      <strong>切面（Aspect）</strong>和<strong>切点（Pointcut）</strong>。👇
+    </div>
+
+    <div class="highlight-box success">
+      <strong>④-A 进阶：切面（Aspect）+ 切点（Pointcut）+ 批量织入</strong><br/>
+      <strong>一处定义、批量生效</strong>——不再是逐个手动包裹，而是"切面集中打包 + 切点声明式匹配 + 一次性织入整个模块"。
+    </div>
+
+    <CodeRunner :initial-code="aopAdvanced" />
+
     <h2 class="section-title">📋 总结</h2>
     <table class="data-table">
       <thead><tr><th>模式</th><th>作用</th><th>本质</th></tr></thead>
@@ -206,4 +219,69 @@ log('业务数据:', user)
 
 // 权限校验、日志、计时等横切关注点
 // 和业务逻辑完全解耦！`
+
+const aopAdvanced = `// ⚡ AOP 进阶：切面(Aspect) + 切点(Pointcut) + 批量织入
+// 真正的 AOP 是"一处定义、批量生效"，而不是逐个手动包裹
+
+// ---- 1️⃣ 定义切面：把横切关注点集中打包 ----
+const loggingAspect = {
+  // 前置 advice：在目标函数执行前触发
+  before(ctx) {
+    log('🔒 [前置]', ctx.method, '权限校验通过')
+  },
+  // 后置 advice：在目标函数执行后触发
+  after(ctx) {
+    log('⏱ [后置]', ctx.method, '耗时', ctx.elapsed + 'ms')
+  },
+}
+
+// ---- 2️⃣ 织入(weave)：把切面套到单个函数上 ----
+function weave(fn, method, aspect) {
+  return function(...args) {
+    const ctx = { method, args }
+    aspect.before?.(ctx)              // 前置切面
+    const start = performance.now()
+    const result = fn(...args)        // 核心业务
+    ctx.elapsed = Math.round(performance.now() - start)
+    aspect.after?.(ctx)               // 后置切面
+    return result
+  }
+}
+
+// ---- 3️⃣ 切点(Pointcut)：声明式匹配哪些方法要被切 ----
+function applyAspect(obj, aspect, pointcut) {
+  const wrapped = {}
+  Object.keys(obj).forEach(key => {
+    const isFn = typeof obj[key] === 'function'
+    // pointcut.test(key) 决定这个函数是否被织入
+    wrapped[key] = isFn && pointcut.test(key)
+      ? weave(obj[key], key, aspect)
+      : obj[key]
+  })
+  return wrapped
+}
+
+// ---- 业务模块：纯业务，对 AOP 一无所知 ----
+const orderService = {
+  createOrder(price) { return { id: 1001, price } },
+  payOrder(id) { return '支付成功' },
+  refundOrder(id) { return '已退款' },
+  getOrder(id) { return { id, status: 'paid' } },
+}
+
+// 切点：只切「敏感操作」——create/pay/refund 开头；get* 是只读查询，不记日志
+const sensitivePointcut = /^(create|pay|refund)/
+
+// 一处织入、批量生效：敏感操作自动带上日志，getOrder 保持原样
+const secured = applyAspect(orderService, loggingAspect, sensitivePointcut)
+
+log('--- 敏感操作（被切面织入） ---')
+secured.createOrder(99.9)
+secured.payOrder(1001)
+secured.refundOrder(1001)
+
+log('--- 只读查询（未被切） ---')
+log(secured.getOrder(1001))
+
+// 对比上面 withAOP：那里是手动逐个包；这里是"规则 + 集中切面"一次套到整个模块`
 </script>

@@ -36,6 +36,10 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
+  scrollBehavior() {
+    // 切换知识点时回到顶部，避免页面之间共享滚动位置
+    return { top: 0, left: 0, behavior: "instant" }
+  },
 })
 
 export default router

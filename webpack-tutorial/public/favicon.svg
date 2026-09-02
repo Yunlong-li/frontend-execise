@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- webpack 风格立方体：两条相交平行四边形组成的 "W" 轮廓 -->
+  <rect x="1" y="1" width="30" height="30" rx="6" fill="#1c78c0"/>
+  <g fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M16 5 L28 11 L28 21 L16 27 L4 21 L4 11 Z"/>
+    <path d="M4 11 L16 17 L28 11"/>
+    <path d="M16 17 L16 27"/>
+  </g>
+</svg>

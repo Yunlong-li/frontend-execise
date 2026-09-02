@@ -131,7 +131,34 @@ log(sayHi('Charlie'))     // Hi, Charlie!
 const onClick = (selector) => (handler) => {
   document.querySelector(selector)?.addEventListener('click', handler)
 }
-// 之后可以复用 onClick('#btn')，绑定不同 handler`
+
+// ---- 怎么用？拆成两步看，体会"参数复用" ----
+// 准备两个真实按钮，方便下面验证（click 会触发真正的事件）
+const btnA = document.createElement('button')
+btnA.id = 'btn-a'
+const btnB = document.createElement('button')
+btnB.id = 'btn-b'
+document.body.append(btnA, btnB)
+
+// ① 先固定 selector，得到两个"绑定器"：选择器字符串只写一次
+const bindA = onClick('#btn-a')
+const bindB = onClick('#btn-b')
+
+// ② 之后只管传 handler，不用再重复写 querySelector('#btn-a')
+bindA(() => log('👆 点击了 A'))
+bindA(() => log('👆 A 的第二个 handler'))  // 同一个选择器可绑多个
+bindB(() => log('👆 点击了 B'))
+
+// 验证：模拟点击（.click() 同步触发已注册的所有 handler）
+btnA.click()   // → 👆 点击了 A、👆 A 的第二个 handler
+btnB.click()   // → 👆 点击了 B
+
+// 清理演示按钮，不污染页面
+btnA.remove()
+btnB.remove()
+
+// 好处：传统写法要给 #btn-a 绑 5 个事件，就得写 5 遍 querySelector('#btn-a')；
+// 柯里化后 bindA = onClick('#btn-a') 只算一次，之后直接 bindA(handler) 复用`
 
 const implementCurry = `// 🔥 面试高频：手动实现 curry
 function curry(fn) {
@@ -160,13 +187,29 @@ log(curriedSum(1, 2)(3))       // 6 — 也可以一次传多个
 log(curriedSum(1)(2, 3))       // 6
 log(curriedSum(1, 2, 3))       // 6 — 一次全传也可以
 
-// 关键：fn.length 返回函数的形参个数
+// 关键：fn.length 返回"函数声明的形参个数"，curry 就是靠它判断"参数收够了没"
 log('sum.length =', sum.length)  // 3
 
-// 箭头函数没有 fn.length 概念哦！
-const arrow = (a, b) => a + b   // length = 2
-// 但如果用 ...rest，length = 0
-const withRest = (...args) => args  // length = 0`
+// ---- 但 length 有两条"例外"，面试常考 ----
+
+// 例外①：只数到「第一个带默认值的参数」为止，它和它后面的都不算
+function f(a, b = 1, c) {}
+log('f.length =', f.length)  // 1 —— 因为 b 有默认值，b、c 都不算
+
+// 例外②：...rest 参数不计数
+function g(a, b, ...rest) {}
+log('g.length =', g.length)  // 2 —— 只有 a、b，rest 不算
+
+// 箭头函数其实也有 length，规则和普通函数完全一样
+const arrow = (a, b) => a + b
+log('arrow.length =', arrow.length)  // 2
+
+const withRest = (...args) => args   // 形参全是 rest
+log('withRest.length =', withRest.length)  // 0
+
+// ⚠️ 为什么这很重要：如果被柯里化的函数用了默认值或 rest，
+// fn.length 就会"算少了"，curry 会提前误判"参数已经够了"，
+// 没等参数真正传齐就提前执行 —— 这就是手写 curry 最大的坑`
 
 const infiniteSum = `// 🎯 变体：无限累加 sum(1)(2)(3)...
 // 方式 1：通过空括号调用 sum(1)(2)()

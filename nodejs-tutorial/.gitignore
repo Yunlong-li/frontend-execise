@@ -1,0 +1,9 @@
+node_modules
+dist
+.vscode
+*.local
+
+# demo 运行产生的临时文件
+demo3-temp.txt
+demo7-src.txt
+demo7-dst.txt

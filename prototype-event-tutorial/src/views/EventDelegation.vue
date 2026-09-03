@@ -94,6 +94,8 @@
 </template>
 
 <script setup lang="ts">
+import CodeRunner from '../components/CodeRunner.vue'
+
 const basicDelegation = `// ① 事件委托基础 — 对比传统方式 vs 委托方式
 // 场景：ul 中有 1000 个 li，每个点击需要响应
 

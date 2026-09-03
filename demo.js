@@ -1,0 +1,1 @@
+console.log('https:\\'.trim().startsWith('http'))

@@ -103,6 +103,8 @@
 </template>
 
 <script setup lang="ts">
+import CodeRunner from '../components/CodeRunner.vue'
+
 const prototypeChainInheritance = `// ① 原型链继承 — 问题：引用类型共享
 function Parent() {
   this.names = ['张三', '李四']

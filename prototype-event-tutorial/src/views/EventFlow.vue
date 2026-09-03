@@ -99,6 +99,8 @@
 </template>
 
 <script setup lang="ts">
+import CodeRunner from '../components/CodeRunner.vue'
+
 const threePhases = `// 📦 事件三阶段模型演示
 // DOM 结构：outer > middle > inner
 // 我们用代码模拟三层嵌套结构的监听

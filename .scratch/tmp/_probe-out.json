@@ -1,0 +1,14 @@
+[
+  {
+    "path": "x",
+    "title": "t",
+    "subtitle": "s",
+    "body": "b",
+    "consts": [
+      {
+        "name": "sim",
+        "value": "  var re = /<([a-zA-Z][\\w-]*)/g"
+      }
+    ]
+  }
+]

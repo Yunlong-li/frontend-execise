@@ -1,0 +1,4 @@
+const A = `[\\w]`
+const B = `[\w]`
+A=[\w]
+B=[w]

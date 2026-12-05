@@ -8,11 +8,57 @@
       <p><strong>事件委托</strong>（Event Delegation）就是利用事件冒泡，把子元素的监听器统一绑定到父元素上。当子元素触发事件时，事件冒泡到父元素，父元素通过 <code>event.target</code> 来判断是哪个子元素触发的。</p>
     </div>
     <div class="state-diagram">
-      <div class="state-box pending">点击 li-3</div>
-      <div class="state-arrow">→</div>
-      <div class="state-box pending">冒泡到 ul</div>
-      <div class="state-arrow">→</div>
-      <div class="state-box fulfilled">ul 的监听器<br />event.target = li-3</div>
+      <svg
+        viewBox="0 0 960 200"
+        role="img"
+        aria-label="事件委托：点击 li-3 后事件冒泡到 ul，ul 的监听器通过 event.target 判断来源为 li-3"
+        style="width: 100%; height: auto; display: block"
+      >
+        <defs>
+          <marker id="delegation-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M 0 0 L 8 4 L 0 8 Z" fill="#94a3b8" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="960" height="200" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <path
+          v-for="i in 2"
+          :key="'arrow-' + i"
+          :d="delegationArrow(i - 1)"
+          fill="none"
+          stroke="#94a3b8"
+          stroke-width="2"
+          marker-end="url(#delegation-arrow)"
+        />
+
+        <g v-for="node in delegationNodes" :key="node.title">
+          <rect
+            :x="node.x"
+            y="60"
+            width="260"
+            height="80"
+            rx="14"
+            :fill="node.bg"
+            :stroke="node.border"
+            stroke-width="1.4"
+          />
+          <text
+            :x="node.x + 20"
+            y="88"
+            dominant-baseline="central"
+            :fill="node.text"
+            font-size="15"
+            font-weight="700"
+          >{{ node.title }}</text>
+          <text
+            :x="node.x + 20"
+            y="112"
+            dominant-baseline="central"
+            fill="#64748b"
+            font-size="12"
+          >{{ node.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <h2 class="section-title">① 基础委托模式</h2>
@@ -94,6 +140,16 @@
 </template>
 
 <script setup lang="ts">
+// 事件委托流程 SVG：横向节点图
+const delegationNodes = [
+  { title: '点击 li-3', desc: '用户点击列表中的某一项', x: 40, bg: '#eef2ff', border: '#c7d2fe', text: '#3730a3' },
+  { title: '冒泡到 ul', desc: '事件沿 DOM 树向上传播', x: 350, bg: '#eef2ff', border: '#c7d2fe', text: '#3730a3' },
+  { title: 'ul 的监听器', desc: 'event.target 判断来源为 li-3', x: 660, bg: '#f0fdf4', border: '#86efac', text: '#166534' },
+]
+
+const delegationArrow = (i: number) =>
+  'M ' + (delegationNodes[i].x + 268) + ' 100 L ' + (delegationNodes[i + 1].x - 10) + ' 100'
+
 const basicDelegation = `// ① 事件委托基础 — 对比传统方式 vs 委托方式
 // 场景：ul 中有 1000 个 li，每个点击需要响应
 

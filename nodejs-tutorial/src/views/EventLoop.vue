@@ -67,15 +67,62 @@
     </div>
 
     <div class="state-diagram">
-      <div class="state-box pending">1. timers<br/><small>setTimeout</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">2. pending<br/><small>回调</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">3. poll<br/><small>I/O</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">4. check<br/><small>setImmediate</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">5. close</div>
+      <svg
+        viewBox="0 0 960 450"
+        role="img"
+        aria-label="Node.js 事件循环的五个阶段：timers、pending callbacks、poll、check、close callbacks"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="450" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="loopY(0)"
+          x2="52"
+          :y2="loopY(loopStages.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(stage, i) in loopStages" :key="stage.num">
+          <rect
+            x="88"
+            :y="loopY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="loopY(i) - 31" width="6" height="62" rx="3" fill="#339933" />
+          <circle cx="52" :cy="loopY(i)" r="18" fill="#339933" />
+          <text
+            x="52"
+            :y="loopY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ stage.num }}</text>
+          <text
+            x="112"
+            :y="loopY(i) - 9"
+            dominant-baseline="central"
+            fill="#166534"
+            font-size="16"
+            font-weight="700"
+          >{{ stage.title }}</text>
+          <text
+            x="112"
+            :y="loopY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ stage.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <!-- ===== 面试题 ===== -->
@@ -93,6 +140,17 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// 事件循环阶段：纵向步骤轨道
+const loopStages = [
+  { num: '1', title: 'timers', desc: '执行到期的 setTimeout / setInterval 回调' },
+  { num: '2', title: 'pending callbacks', desc: '处理上一轮延迟到本轮的 I/O 回调' },
+  { num: '3', title: 'poll', desc: '等待并执行 I/O 事件，大多数业务回调在这里' },
+  { num: '4', title: 'check', desc: '执行 setImmediate 回调' },
+  { num: '5', title: 'close callbacks', desc: '处理 socket 关闭等 close 事件' },
+]
+
+const loopY = (i: number) => 60 + i * 76
 
 const executionOrder = `// 猜猜输出顺序？
 log('1. 同步代码')

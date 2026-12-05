@@ -6,15 +6,62 @@
     <!-- ===== 请求旅程 ===== -->
     <h2 class="section-title">🛣️ 一次请求在 dev server 里经历什么</h2>
     <div class="state-diagram">
-      <div class="state-box fulfilled">请求 URL<br/><small>/src/main.ts</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">插件 transform 链<br/><small>Vue SFC · 样式 → JS</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">原生转译<br/><small>TS/JSX → JS（Vite 8 由 Oxc 完成）</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">import 重写<br/><small>裸名 → 预构建产物</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">返回 ESM<br/><small>浏览器直接执行</small></div>
+      <svg
+        viewBox="0 0 960 450"
+        role="img"
+        aria-label="dev server 处理一次请求的五个步骤：请求 URL、插件 transform 链、原生转译、import 重写、返回 ESM"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="450" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="devY(0)"
+          x2="52"
+          :y2="devY(devRequestSteps.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(step, i) in devRequestSteps" :key="step.num">
+          <rect
+            x="88"
+            :y="devY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="devY(i) - 31" width="6" height="62" rx="3" fill="#646CFF" />
+          <circle cx="52" :cy="devY(i)" r="18" fill="#646CFF" />
+          <text
+            x="52"
+            :y="devY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ step.num }}</text>
+          <text
+            x="112"
+            :y="devY(i) - 9"
+            dominant-baseline="central"
+            fill="#3730a3"
+            font-size="16"
+            font-weight="700"
+          >{{ step.title }}</text>
+          <text
+            x="112"
+            :y="devY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
     <div class="section-content">
       <p>URL 会先穿过<strong>插件链</strong>（Vue 单文件组件拆解、CSS 转成 JS 注入都发生在这里），
@@ -86,6 +133,17 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// dev server 请求旅程：纵向步骤轨道
+const devRequestSteps = [
+  { num: '1', title: '请求 URL', desc: '/src/main.ts' },
+  { num: '2', title: '插件 transform 链', desc: 'Vue SFC · 样式 → JS' },
+  { num: '3', title: '原生转译', desc: 'TS/JSX → JS（Vite 8 由 Oxc 完成）' },
+  { num: '4', title: 'import 重写', desc: '裸名 → 预构建产物' },
+  { num: '5', title: '返回 ESM', desc: '浏览器直接执行' },
+]
+
+const devY = (i: number) => 60 + i * 76
 
 const serverConfig = `import { defineConfig } from 'vite'
 

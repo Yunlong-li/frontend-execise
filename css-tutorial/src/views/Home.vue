@@ -12,31 +12,108 @@
     </div>
 
     <div class="state-diagram">
-      <div class="state-box fulfilled">① 怎么生效</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">② 选择器</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">③ 层叠优先级</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">④ 继承与值</div>
-    </div>
-    <div class="state-diagram">
-      <div class="state-box fulfilled">⑤ 盒模型</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">⑥ 定位</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">⑦ Flex</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">⑧ Grid</div>
-    </div>
-    <div class="state-diagram">
-      <div class="state-box fulfilled">⑨ 响应式</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">⑩ 颜色文字</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">⑪ 动画</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">⑫ 工程化调试</div>
+      <svg
+        viewBox="0 0 960 500"
+        role="img"
+        aria-label="CSS 知识地图：中心为 CSS，按基础与选择器、布局与响应式、表现力、工程化四个模块连接 12 个章节"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="500" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <rect
+          v-for="(group, gi) in mapGroups"
+          :key="'band-' + gi"
+          x="548"
+          :y="bandY(gi)"
+          width="392"
+          :height="bandH(gi)"
+          rx="14"
+          :fill="group.bg"
+          opacity="0.7"
+        />
+
+        <path
+          v-for="(group, gi) in mapGroups"
+          :key="'root-' + gi"
+          :d="rootConnector(gi)"
+          fill="none"
+          :stroke="group.color"
+          stroke-width="2"
+          stroke-opacity="0.6"
+        />
+
+        <path
+          v-for="(node, i) in mapNodes"
+          :key="'branch-' + i"
+          :d="branchConnector(i)"
+          fill="none"
+          :stroke="mapGroups[node.group].color"
+          stroke-width="1.6"
+          stroke-opacity="0.4"
+        />
+
+        <g v-for="(node, i) in mapNodes" :key="'leaf-' + i">
+          <rect
+            x="560"
+            :y="leafY(i) - 14"
+            width="370"
+            height="28"
+            rx="14"
+            fill="#ffffff"
+            :stroke="mapGroups[node.group].border"
+            stroke-width="1.2"
+          />
+          <text
+            x="578"
+            :y="leafY(i)"
+            dominant-baseline="central"
+            :fill="mapGroups[node.group].text"
+            font-size="13.5"
+            font-weight="600"
+          >{{ node.num }} {{ node.label }}</text>
+        </g>
+
+        <g v-for="(group, gi) in mapGroups" :key="'group-' + gi">
+          <rect x="300" :y="groupY(gi) - 22" width="154" height="44" rx="12" :fill="group.color" />
+          <text
+            x="377"
+            :y="groupY(gi) - 6"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="14"
+            font-weight="700"
+          >{{ group.name }}</text>
+          <text
+            x="377"
+            :y="groupY(gi) + 11"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            fill-opacity="0.78"
+            font-size="10.5"
+          >{{ groupCount(gi) }} 章</text>
+        </g>
+
+        <rect x="24" :y="centerY - 40" width="196" height="80" rx="18" fill="#1a7fd4" />
+        <text
+          x="122"
+          :y="centerY - 8"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="#ffffff"
+          font-size="17"
+          font-weight="700"
+        >CSS 层叠样式表</text>
+        <text
+          x="122"
+          :y="centerY + 16"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="#dbeafe"
+          font-size="11.5"
+        >12 章 · 4 个模块</text>
+      </svg>
     </div>
 
     <pre class="code-block">{{ mindMap }}</pre>
@@ -125,13 +202,77 @@
     <!-- ===== 一个总纲 ===== -->
     <h2 class="section-title">📐 一张图记住"样式从哪来"</h2>
     <div class="state-diagram">
-      <div class="state-box pending">作者样式<br/><small>你写的 CSS</small></div>
-      <span class="state-arrow">+</span>
-      <div class="state-box pending">用户样式<br/><small>浏览器设置</small></div>
-      <span class="state-arrow">+</span>
-      <div class="state-box pending">UA 默认样式<br/><small>user agent</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">层叠裁决<br/><small>每个属性一个赢家</small></div>
+      <svg
+        viewBox="0 0 960 300"
+        role="img"
+        aria-label="样式来源：作者样式、用户样式、UA 默认样式三路汇入层叠裁决"
+        style="width: 100%; height: auto; display: block"
+      >
+        <defs>
+          <marker id="css-merge-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <path d="M 0 0 L 8 4 L 0 8 Z" fill="#94a3b8" />
+          </marker>
+        </defs>
+        <rect x="0" y="0" width="960" height="300" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <path
+          v-for="(src, i) in cascadeSources"
+          :key="'merge-' + i"
+          :d="mergePath(i)"
+          fill="none"
+          :stroke="src.color"
+          stroke-width="1.8"
+          stroke-opacity="0.5"
+          marker-end="url(#css-merge-arrow)"
+        />
+
+        <g v-for="(src, i) in cascadeSources" :key="'src-' + i">
+          <rect
+            x="40"
+            :y="sourceY(i) - 24"
+            width="300"
+            height="48"
+            rx="12"
+            :fill="src.bg"
+            :stroke="src.border"
+            stroke-width="1.3"
+          />
+          <text
+            x="60"
+            :y="sourceY(i) - 4"
+            dominant-baseline="central"
+            :fill="src.text"
+            font-size="14.5"
+            font-weight="700"
+          >{{ src.title }}</text>
+          <text
+            x="60"
+            :y="sourceY(i) + 15"
+            dominant-baseline="central"
+            fill="#64748b"
+            font-size="11.5"
+          >{{ src.desc }}</text>
+        </g>
+
+        <rect x="560" y="110" width="340" height="80" rx="16" fill="#1a7fd4" />
+        <text
+          x="730"
+          y="142"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="#ffffff"
+          font-size="18"
+          font-weight="700"
+        >层叠裁决</text>
+        <text
+          x="730"
+          y="168"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="#dbeafe"
+          font-size="12"
+        >每个属性一个赢家</text>
+      </svg>
     </div>
 
     <div class="section-content">
@@ -229,6 +370,61 @@ const mindMap = `CSS 层叠样式表
    ├─ 自定义属性做设计令牌（Design Token）
    ├─ DevTools 排查：覆盖、盒模型、层叠上下文、布局覆盖层
    └─ 性能：避免布局抖动、content-visibility、contain`
+
+// 知识地图 SVG：中心 → 4 个模块 → 12 个章节
+const mapGroups = [
+  { name: '基础与选择器', color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe', text: '#1e40af' },
+  { name: '布局与响应式', color: '#0d9488', bg: '#f0fdfa', border: '#99f6e4', text: '#115e59' },
+  { name: '表现力', color: '#d97706', bg: '#fffbeb', border: '#fde68a', text: '#92400e' },
+  { name: '工程化', color: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
+]
+
+const mapNodes = [
+  { num: '①', label: '怎么生效', group: 0 },
+  { num: '②', label: '选择器', group: 0 },
+  { num: '③', label: '层叠优先级', group: 0 },
+  { num: '④', label: '继承与值', group: 0 },
+  { num: '⑤', label: '盒模型', group: 1 },
+  { num: '⑥', label: '定位', group: 1 },
+  { num: '⑦', label: 'Flex', group: 1 },
+  { num: '⑧', label: 'Grid', group: 1 },
+  { num: '⑨', label: '响应式', group: 1 },
+  { num: '⑩', label: '颜色与文字', group: 2 },
+  { num: '⑪', label: '过渡与动画', group: 2 },
+  { num: '⑫', label: '工程化与调试', group: 3 },
+]
+
+const groupRanges = [
+  { from: 0, to: 3 },
+  { from: 4, to: 8 },
+  { from: 9, to: 10 },
+  { from: 11, to: 11 },
+]
+
+const leafY = (i: number) => 30 + i * 38
+const groupY = (g: number) => (leafY(groupRanges[g].from) + leafY(groupRanges[g].to)) / 2
+const groupCount = (g: number) => groupRanges[g].to - groupRanges[g].from + 1
+const bandY = (g: number) => leafY(groupRanges[g].from) - 18
+const bandH = (g: number) => leafY(groupRanges[g].to) - leafY(groupRanges[g].from) + 36
+const centerY = (groupY(0) + groupY(mapGroups.length - 1)) / 2
+const rootConnector = (g: number) =>
+  'M 220 ' + centerY + ' C 250 ' + centerY + ', 255 ' + groupY(g) + ', 300 ' + groupY(g)
+const branchConnector = (i: number) => {
+  const y = leafY(i)
+  const gy = groupY(mapNodes[i].group)
+  return 'M 454 ' + gy + ' C 500 ' + gy + ', 510 ' + y + ', 560 ' + y
+}
+
+// 样式来源合并图
+const cascadeSources = [
+  { title: '作者样式', desc: '你写的 CSS', color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe', text: '#1e40af' },
+  { title: '用户样式', desc: '浏览器设置', color: '#0d9488', bg: '#f0fdfa', border: '#99f6e4', text: '#115e59' },
+  { title: 'UA 默认样式', desc: 'user agent', color: '#d97706', bg: '#fffbeb', border: '#fde68a', text: '#92400e' },
+]
+const sourceY = (i: number) => 50 + i * 80
+const mergeY = 150
+const mergePath = (i: number) =>
+  'M 340 ' + sourceY(i) + ' C 430 ' + sourceY(i) + ', 450 ' + mergeY + ', 558 ' + mergeY
 
 const cascadePreview = `// ===== 第 ② 台机器：层叠裁决的最小实现 =====
 // 优先级三元组 [id, class/属性/伪类, 类型/伪元素]，按位比较，不进位

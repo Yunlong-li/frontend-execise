@@ -8,11 +8,62 @@
       <p>当一个 DOM 事件触发时，它会经历<strong>三个阶段</strong>：</p>
     </div>
     <div class="state-diagram">
-      <div class="state-box pending">① 捕获阶段<br /><small>window → ... → target</small></div>
-      <div class="state-arrow">→</div>
-      <div class="state-box fulfilled">② 目标阶段<br /><small>事件到达目标元素</small></div>
-      <div class="state-arrow">→</div>
-      <div class="state-box pending">③ 冒泡阶段<br /><small>target → ... → window</small></div>
+      <svg
+        viewBox="0 0 960 300"
+        role="img"
+        aria-label="事件三阶段模型：捕获阶段从 window 到 target，目标阶段事件到达目标元素，冒泡阶段从 target 回到 window"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="300" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="phaseY(0)"
+          x2="52"
+          :y2="phaseY(phaseSteps.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(step, i) in phaseSteps" :key="step.num">
+          <rect
+            x="88"
+            :y="phaseY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="phaseY(i) - 31" width="6" height="62" rx="3" fill="#6366f1" />
+          <circle cx="52" :cy="phaseY(i)" r="18" fill="#6366f1" />
+          <text
+            x="52"
+            :y="phaseY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ step.num }}</text>
+          <text
+            x="112"
+            :y="phaseY(i) - 9"
+            dominant-baseline="central"
+            fill="#4338ca"
+            font-size="16"
+            font-weight="700"
+          >{{ step.title }}</text>
+          <text
+            x="112"
+            :y="phaseY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
     <CodeRunner :initial-code="threePhases" />
 
@@ -99,6 +150,15 @@
 </template>
 
 <script setup lang="ts">
+// 事件三阶段 SVG：纵向步骤轨道
+const phaseSteps = [
+  { num: '1', title: '捕获阶段', desc: 'window → ... → target：事件从祖先向下传递' },
+  { num: '2', title: '目标阶段', desc: '事件到达 target，触发绑定在目标上的监听器' },
+  { num: '3', title: '冒泡阶段', desc: 'target → ... → window：事件逐层向上传播' },
+]
+
+const phaseY = (i: number) => 60 + i * 76
+
 const threePhases = `// 📦 事件三阶段模型演示
 // DOM 结构：outer > middle > inner
 // 我们用代码模拟三层嵌套结构的监听

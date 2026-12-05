@@ -52,13 +52,23 @@
     </div>
 
     <div class="state-diagram">
-      <div class="state-box pending">HTML 字节<br/><small>网络</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">分词 / 建树<br/><small>DOM</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">CSSOM<br/><small>样式规则树</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">渲染树<br/><small>带最终样式</small></div>
+      <svg
+        viewBox="0 0 960 348"
+        role="img"
+        aria-label="浏览器 CSS 流水线：HTML 字节 → 分词 / 建树 DOM → CSSOM 样式规则树 → 渲染树带最终样式"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="348" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+        <line x1="52" :y1="pipeY(0)" x2="52" :y2="pipeY(pipeSteps.length - 1)" stroke="#e2e8f0" stroke-width="3" />
+        <g v-for="(step, i) in pipeSteps" :key="step.num">
+          <rect x="88" :y="pipeY(i) - 31" width="832" height="62" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" />
+          <rect x="88" :y="pipeY(i) - 31" width="6" height="62" rx="3" :fill="step.color" />
+          <circle cx="52" :cy="pipeY(i)" r="18" :fill="step.color" />
+          <text x="52" :y="pipeY(i)" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-size="13" font-weight="700">{{ step.num }}</text>
+          <text x="112" :y="pipeY(i) - 9" dominant-baseline="central" :fill="step.text" font-size="16" font-weight="700">{{ step.title }}</text>
+          <text x="112" :y="pipeY(i) + 14" dominant-baseline="central" fill="#475569" font-size="14">{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <pre class="code-block">{{ pipeline }}</pre>
@@ -172,6 +182,15 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// CSS 流水线：纵向步骤轨道
+const pipeSteps = [
+  { num: '1', title: 'HTML 字节', desc: '网络', color: '#1a7fd4', text: '#125fa3' },
+  { num: '2', title: '分词 / 建树', desc: 'DOM', color: '#1a7fd4', text: '#125fa3' },
+  { num: '3', title: 'CSSOM', desc: '样式规则树', color: '#1a7fd4', text: '#125fa3' },
+  { num: '4', title: '渲染树', desc: '带最终样式', color: '#1a7fd4', text: '#125fa3' },
+]
+const pipeY = (i: number) => 60 + i * 76
 
 const threeWays = `<!-- ① 外链：最有价值的方式，可缓存、可并行下载、可被构建工具处理 -->
 <link rel="stylesheet" href="/assets/main.css">

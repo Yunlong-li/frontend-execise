@@ -29,15 +29,62 @@
     </div>
 
     <div class="state-diagram">
-      <div class="state-box fulfilled">浏览器请求<br/><small>/src/main.ts</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">dev server 转译<br/><small>TS/JSX → JS · 重写 import</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">返回 ESM<br/><small>浏览器开始执行</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">解析 import<br/><small>逐个发出新请求</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">按需转译<br/><small>用到哪个才编哪个</small></div>
+      <svg
+        viewBox="0 0 960 450"
+        role="img"
+        aria-label="dev server 一次真实请求的五个步骤：浏览器请求、dev server 转译、返回 ESM、解析 import、按需转译"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="450" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="fastY(0)"
+          x2="52"
+          :y2="fastY(fastSteps.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(step, i) in fastSteps" :key="step.num">
+          <rect
+            x="88"
+            :y="fastY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="fastY(i) - 31" width="6" height="62" rx="3" fill="#646CFF" />
+          <circle cx="52" :cy="fastY(i)" r="18" fill="#646CFF" />
+          <text
+            x="52"
+            :y="fastY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ step.num }}</text>
+          <text
+            x="112"
+            :y="fastY(i) - 9"
+            dominant-baseline="central"
+            fill="#3730a3"
+            font-size="16"
+            font-weight="700"
+          >{{ step.title }}</text>
+          <text
+            x="112"
+            :y="fastY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <div class="highlight-box success">
@@ -99,6 +146,17 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// dev server 里的一次真实请求：纵向步骤轨道
+const fastSteps = [
+  { num: '1', title: '浏览器请求', desc: '/src/main.ts' },
+  { num: '2', title: 'dev server 转译', desc: 'TS/JSX → JS · 重写 import' },
+  { num: '3', title: '返回 ESM', desc: '浏览器开始执行' },
+  { num: '4', title: '解析 import', desc: '逐个发出新请求' },
+  { num: '5', title: '按需转译', desc: '用到哪个才编哪个' },
+]
+
+const fastY = (i: number) => 60 + i * 76
 
 const esm101 = `<script type="module">
   import { render } from './render.js'   // 浏览器自己按需请求

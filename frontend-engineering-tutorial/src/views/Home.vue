@@ -3,6 +3,119 @@
     <h1 class="page-title">前端工程化全景</h1>
     <p class="page-subtitle">把「写页面」升级成「做工程」——让团队规模变大、需求变快时依然可控、可维护、可复用</p>
 
+    <!-- ===== 知识地图 ===== -->
+    <h2 class="section-title">🗺️ 知识地图</h2>
+    <div class="section-content">
+      <p>先看全局再进细节；学完回头扫一眼，整章体系立刻回忆起来。</p>
+    </div>
+
+    <div class="state-diagram">
+      <svg
+        viewBox="0 0 960 360"
+        role="img"
+        aria-label="前端工程化知识地图：中心为前端工程化全景，按组织与依赖、规范与构建、协作与上线、实战落地四个模块连接 7 个章节"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="360" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <rect
+          v-for="(group, gi) in mapGroups"
+          :key="'band-' + gi"
+          x="548"
+          :y="bandY(gi)"
+          width="392"
+          :height="bandH(gi)"
+          rx="14"
+          :fill="group.bg"
+          opacity="0.7"
+        />
+
+        <path
+          v-for="(group, gi) in mapGroups"
+          :key="'root-' + gi"
+          :d="rootConnector(gi)"
+          fill="none"
+          :stroke="group.color"
+          stroke-width="2"
+          stroke-opacity="0.6"
+        />
+
+        <path
+          v-for="(node, i) in mapNodes"
+          :key="'branch-' + i"
+          :d="branchConnector(i)"
+          fill="none"
+          :stroke="mapGroups[node.group].color"
+          stroke-width="1.6"
+          stroke-opacity="0.4"
+        />
+
+        <g v-for="(node, i) in mapNodes" :key="'leaf-' + i">
+          <rect
+            x="560"
+            :y="leafY(i) - 15"
+            width="370"
+            height="30"
+            rx="15"
+            fill="#ffffff"
+            :stroke="mapGroups[node.group].border"
+            stroke-width="1.2"
+          />
+          <text
+            x="578"
+            :y="leafY(i)"
+            dominant-baseline="central"
+            :fill="mapGroups[node.group].text"
+            font-size="14.5"
+            font-weight="600"
+          >{{ node.num }} {{ node.label }}</text>
+        </g>
+
+        <g v-for="(group, gi) in mapGroups" :key="'group-' + gi">
+          <rect x="300" :y="groupY(gi) - 23" width="154" height="46" rx="13" :fill="group.color" />
+          <text
+            x="377"
+            :y="groupY(gi) - 6"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="15"
+            font-weight="700"
+          >{{ group.name }}</text>
+          <text
+            x="377"
+            :y="groupY(gi) + 11"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            fill-opacity="0.78"
+            font-size="11"
+          >{{ groupCount(gi) }} 章</text>
+        </g>
+
+        <rect x="24" :y="centerY - 42" width="196" height="84" rx="18" fill="#0d9488" />
+        <text
+          x="122"
+          :y="centerY - 9"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="#ffffff"
+          font-size="19"
+          font-weight="700"
+        >前端工程化全景</text>
+        <text
+          x="122"
+          :y="centerY + 17"
+          text-anchor="middle"
+          dominant-baseline="central"
+          fill="#ccfbf1"
+          font-size="12"
+        >7 章 · 4 个模块</text>
+      </svg>
+    </div>
+
+    <pre class="code-block">{{ mindMap }}</pre>
+
     <!-- ===== 什么是前端工程化 ===== -->
     <div class="highlight-box">
       <strong>什么是前端工程化？</strong><br/>
@@ -50,15 +163,62 @@
     <h2 class="section-title">🗺️ 一个功能的完整工程化旅程</h2>
 
     <div class="state-diagram">
-      <div class="state-box fulfilled">写代码<br/><small>模块 · 规范 · Lint</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">本地开发<br/><small>脚手架 · Mock · HMR</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">构建产物<br/><small>打包 · 压缩 · 指纹</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">测试 / 评审<br/><small>CI · Code Review</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">发布上线<br/><small>CD · CDN · 灰度</small></div>
+      <svg
+        viewBox="0 0 960 430"
+        role="img"
+        aria-label="一个功能的完整工程化旅程五步：写代码、本地开发、构建产物、测试评审、发布上线"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="430" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="journeyY(0)"
+          x2="52"
+          :y2="journeyY(journeySteps.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(step, i) in journeySteps" :key="step.num">
+          <rect
+            x="88"
+            :y="journeyY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="journeyY(i) - 31" width="6" height="62" rx="3" :fill="journeyColor" />
+          <circle cx="52" :cy="journeyY(i)" r="18" :fill="journeyColor" />
+          <text
+            x="52"
+            :y="journeyY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ step.num }}</text>
+          <text
+            x="112"
+            :y="journeyY(i) - 9"
+            dominant-baseline="central"
+            fill="#115e59"
+            font-size="16"
+            font-weight="700"
+          >{{ step.title }}</text>
+          <text
+            x="112"
+            :y="journeyY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <!-- ===== 能力地图 ===== -->
@@ -97,6 +257,108 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+const mindMap = `前端工程化全景
+├─ ① 模块化演进（代码怎么组织）
+│  ├─ 全局 script → 命名空间 → IIFE → CommonJS → AMD → UMD
+│  ├─ IIFE 用闭包造出真正的外部拿不到的私有变量，思想沿用至今
+│  ├─ 终局 ESM：import/export 写在语法顶层 → 静态可分析
+│  ├─ 静态可分析 = tree-shaking / 循环依赖检测的前提
+│  ├─ 三个原始痛点：全局污染 · 依赖靠顺序 · 没有私有作用域
+│  └─ 应用场景：库提供 ESM 版，下游才能把它摇树
+├─ ② 包管理与依赖（依赖怎么管）
+│  ├─ package.json：name/version · main/module/exports · type
+│  ├─ dependencies / devDependencies / peerDependencies / optional
+│  ├─ scripts 的 pre/post 钩子 + node_modules/.bin 自动进 PATH
+│  ├─ semver：MAJOR.MINOR.PATCH · ^ / ~ / 区间 / -beta.1 预发布
+│  ├─ 锁文件锁定“实际装了什么”，必须提交 → 可复现构建
+│  ├─ pnpm：全局 store + 硬链接 + 符号链接 → 严格隔离、省磁盘
+│  └─ monorepo：pnpm-workspace.yaml + pnpm --filter
+├─ ③ 代码规范与质量（怎么统一）
+│  ├─ 质量左移：编辑器 → pre-commit → CI
+│  ├─ ESLint 9+ flat config（eslint.config.js）+ 常用规则
+│  ├─ Prettier 管格式、ESLint 管质量，冲突用 skip-formatting 关闭
+│  ├─ husky + lint-staged：只查暂存文件，--fix 后自动重新 add
+│  ├─ Conventional Commits + commitlint：feat/fix/feat! 决定版本号
+│  └─ 测试金字塔：单元 → 组件 → E2E；CI 设覆盖率门槛
+├─ ④ 构建与产物（怎么产出）
+│  ├─ 转译器：Babel / esbuild / swc（新语法 → 兼容 JS）
+│  ├─ 打包器：webpack / Vite（Rolldown）/ Rspack / Turbopack
+│  ├─ dist：index.html + 带 hash 的 js/css + 图片字体 + sourcemap
+│  ├─ 指纹粒度：contenthash（最细）> chunkhash > hash
+│  ├─ Tree-shaking（ESM + sideEffects）· Code Splitting · Minify
+│  ├─ 摇不掉的情况：模块顶层副作用、CJS 的 module.exports
+│  └─ 应用场景：改一个字符只换一个文件，其余缓存全命中
+├─ ⑤ 开发工作流（怎么协作开发）
+│  ├─ 脚手架 create-vite → 新同学拿到统一基线
+│  ├─ 目录/命名约定：PascalCase 组件 · useXxx · UPPER_SNAKE
+│  ├─ 多环境 .env.[mode]，只有 VITE_ 前缀进客户端 + loadEnv
+│  ├─ Mock 与 server.proxy：开发期规避跨域、换环境只改一处
+│  ├─ Git：main 受保护 + feature 分支 + PR 评审
+│  └─ 发版：release-please / commit-and-tag-version 自动算版本
+├─ ⑥ 自动化与部署（怎么上线）
+│  ├─ GitHub Actions：workflow → trigger → job → step（matrix）
+│  ├─ CI 门禁：install → lint → typecheck → test → build → artifact
+│  ├─ 托管选型：Vercel / Netlify / GitHub Pages / OSS + CDN
+│  ├─ 缓存黄金搭配：HTML no-cache + 带指纹资源 immutable 长缓存
+│  └─ 回滚 · 灰度 · 监控（Sentry + web-vitals：LCP/INP/CLS）
+└─ ⑦ 实战：从零搭一套工程模板
+   ├─ 十步 checklist：骨架→依赖→规范→Git→Hooks→环境→构建→CI→部署
+   ├─ 可直接抄：eslint.config.js · .prettierrc · .env.example · ci.yml
+   └─ 高频踩坑：缓存 key 要带锁文件 hash · VITE_ 拼错构建不报错`
+
+// 知识地图 SVG：中心 → 4 个模块 → 7 个章节
+const mapGroups = [
+  { name: '组织与依赖', color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe', text: '#1e40af' },
+  { name: '规范与构建', color: '#0d9488', bg: '#f0fdfa', border: '#99f6e4', text: '#115e59' },
+  { name: '协作与上线', color: '#d97706', bg: '#fffbeb', border: '#fde68a', text: '#92400e' },
+  { name: '实战落地', color: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
+]
+
+const mapNodes = [
+  { num: '①', label: '模块化演进', group: 0 },
+  { num: '②', label: '包管理与依赖', group: 0 },
+  { num: '③', label: '代码规范与质量', group: 1 },
+  { num: '④', label: '构建与产物', group: 1 },
+  { num: '⑤', label: '开发工作流', group: 2 },
+  { num: '⑥', label: '自动化与部署', group: 2 },
+  { num: '⑦', label: '实战：工程模板', group: 3 },
+]
+
+// 每个模块包含的章节下标区间
+const groupRanges = [
+  { from: 0, to: 1 },
+  { from: 2, to: 3 },
+  { from: 4, to: 5 },
+  { from: 6, to: 6 },
+]
+
+const leafY = (i: number) => 38 + i * 44
+const groupY = (g: number) => (leafY(groupRanges[g].from) + leafY(groupRanges[g].to)) / 2
+const groupCount = (g: number) => groupRanges[g].to - groupRanges[g].from + 1
+const bandY = (g: number) => leafY(groupRanges[g].from) - 20
+const bandH = (g: number) => leafY(groupRanges[g].to) - leafY(groupRanges[g].from) + 40
+const centerY = (groupY(0) + groupY(mapGroups.length - 1)) / 2
+
+const rootConnector = (g: number) =>
+  'M 220 ' + centerY + ' C 250 ' + centerY + ', 255 ' + groupY(g) + ', 300 ' + groupY(g)
+
+const branchConnector = (i: number) => {
+  const y = leafY(i)
+  const gy = groupY(mapNodes[i].group)
+  return 'M 454 ' + gy + ' C 500 ' + gy + ', 510 ' + y + ', 560 ' + y
+}
+
+// 一个功能的完整工程化旅程：纵向步骤轨道
+const journeySteps = [
+  { num: '1', title: '写代码', desc: '模块化组织 · 代码规范 · Lint 校验' },
+  { num: '2', title: '本地开发', desc: '脚手架统一基线 · Mock 接口 · HMR 热更新' },
+  { num: '3', title: '构建产物', desc: '打包合并 · 压缩 · 内容指纹' },
+  { num: '4', title: '测试 / 评审', desc: 'CI 流水线 · Code Review 把关' },
+  { num: '5', title: '发布上线', desc: 'CD 自动部署 · 静态资源上 CDN · 灰度发布' },
+]
+const journeyColor = '#0d9488'
+const journeyY = (i: number) => 60 + i * 76
 
 const noEngDemo = `// ===== 模拟“没有模块系统”的原始时代 =====
 // 多个 <script> 按顺序引全局，所有东西都挂在 window 上。

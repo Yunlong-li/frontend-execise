@@ -31,15 +31,63 @@
     </div>
 
     <div class="state-diagram">
-      <div class="state-box fulfilled">数据</div>
-      <div class="state-arrow">→</div>
-      <div class="state-box pending">fn1</div>
-      <div class="state-arrow">→</div>
-      <div class="state-box pending">fn2</div>
-      <div class="state-arrow">→</div>
-      <div class="state-box pending">fn3</div>
-      <div class="state-arrow">→</div>
-      <div class="state-box fulfilled">结果</div>
+      <svg
+        viewBox="0 0 960 430"
+        role="img"
+        aria-label="函数组合管道：数据经过 fn1、fn2、fn3 依次变换，最终得到结果"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="430" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="compY(0)"
+          x2="52"
+          :y2="compY(compSteps.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(step, i) in compSteps" :key="step.num">
+          <rect
+            x="88"
+            :y="compY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="compY(i) - 31" width="6" height="62" rx="3" fill="#6366f1" />
+          <circle cx="52" :cy="compY(i)" r="18" fill="#6366f1" />
+          <text
+            x="52"
+            :y="compY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ step.num }}</text>
+          <text
+            x="112"
+            :y="compY(i) - 9"
+            dominant-baseline="central"
+            fill="#4338ca"
+            font-family="'JetBrains Mono', 'Fira Code', monospace"
+            font-size="16"
+            font-weight="700"
+          >{{ step.title }}</text>
+          <text
+            x="112"
+            :y="compY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <CodeRunner :initial-code="composePipe" />
@@ -81,6 +129,17 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// 函数组合：纵向步骤轨道（数据 → fn1 → fn2 → fn3 → 结果）
+const compSteps = [
+  { num: '1', title: '数据', desc: '原始输入，进入流水线' },
+  { num: '2', title: 'fn1', desc: '第一个变换：输出即下一个函数的输入' },
+  { num: '3', title: 'fn2', desc: '第二个变换：输出即下一个函数的输入' },
+  { num: '4', title: 'fn3', desc: '第三个变换：输出即下一个函数的输入' },
+  { num: '5', title: '结果', desc: '最终产物，每一步的输出类型都要匹配下一环' },
+]
+
+const compY = (i: number) => 60 + i * 76
 
 const partialBasic = `// 手动实现偏函数
 function partial(fn, ...presetArgs) {

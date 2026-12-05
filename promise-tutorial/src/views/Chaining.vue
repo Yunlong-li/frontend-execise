@@ -11,17 +11,63 @@
     </div>
 
     <div class="state-diagram">
-      <span style="font-family: monospace; font-size: 0.8rem;">
-        fetch('/user')
-      </span>
-      <span class="state-arrow">→</span>
-      <span style="font-family: monospace; font-size: 0.8rem;">
-        .then(user ⇒ fetch('/orders/'+user.id))
-      </span>
-      <span class="state-arrow">→</span>
-      <span style="font-family: monospace; font-size: 0.8rem;">
-        .then(orders ⇒ render(orders))
-      </span>
+      <svg
+        viewBox="0 0 960 300"
+        role="img"
+        aria-label="链式调用管道：fetch 发起请求，then 处理用户，then 渲染订单，每一步的输出成为下一步的输入"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="300" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="chainY(0)"
+          x2="52"
+          :y2="chainY(chainSteps.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(step, i) in chainSteps" :key="step.num">
+          <rect
+            x="88"
+            :y="chainY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="chainY(i) - 31" width="6" height="62" rx="3" fill="#6366f1" />
+          <circle cx="52" :cy="chainY(i)" r="18" fill="#6366f1" />
+          <text
+            x="52"
+            :y="chainY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ step.num }}</text>
+          <text
+            x="112"
+            :y="chainY(i) - 9"
+            dominant-baseline="central"
+            fill="#4338ca"
+            font-family="'JetBrains Mono', 'Fira Code', monospace"
+            font-size="15"
+            font-weight="700"
+          >{{ step.title }}</text>
+          <text
+            x="112"
+            :y="chainY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <CodeRunner :initial-code="chainingBasic" />
@@ -55,6 +101,15 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// 链式调用：纵向步骤轨道（值传递管道）
+const chainSteps = [
+  { num: '1', title: "fetch('/user')", desc: '发起请求，返回一个 Promise' },
+  { num: '2', title: ".then(user ⇒ fetch('/orders/'+user.id))", desc: '拿到 user，再发订单请求，返回新 Promise' },
+  { num: '3', title: '.then(orders ⇒ render(orders))', desc: '拿到 orders，交给 render 渲染页面' },
+]
+
+const chainY = (i: number) => 60 + i * 76
 
 const chainingBasic = `// 链式调用：顺序执行异步任务
 // 模拟步骤：准备食材 → 烹饪 → 装盘

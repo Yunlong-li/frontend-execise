@@ -121,17 +121,23 @@
     </div>
 
     <div class="state-diagram">
-      <div class="state-box pending">背景 / 边框</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">负 z-index</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">块级盒子</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">浮动</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">行内 / z-index:auto</div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">z-index ≥ 1</div>
+      <svg
+        viewBox="0 0 960 500"
+        role="img"
+        aria-label="层叠上下文内部堆叠顺序（由低到高）：背景 / 边框 → 负 z-index → 块级盒子 → 浮动 → 行内 / z-index:auto → z-index ≥ 1"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="500" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+        <line x1="52" :y1="stackY(0)" x2="52" :y2="stackY(stackSteps.length - 1)" stroke="#e2e8f0" stroke-width="3" />
+        <g v-for="(step, i) in stackSteps" :key="step.num">
+          <rect x="88" :y="stackY(i) - 31" width="832" height="62" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="1" />
+          <rect x="88" :y="stackY(i) - 31" width="6" height="62" rx="3" :fill="step.color" />
+          <circle cx="52" :cy="stackY(i)" r="18" :fill="step.color" />
+          <text x="52" :y="stackY(i)" text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-size="13" font-weight="700">{{ step.num }}</text>
+          <text x="112" :y="stackY(i) - 9" dominant-baseline="central" :fill="step.text" font-size="16" font-weight="700">{{ step.title }}</text>
+          <text x="112" :y="stackY(i) + 14" dominant-baseline="central" fill="#475569" font-size="14">{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <h2 class="section-title">🏗️ 什么会创建层叠上下文？</h2>
@@ -176,6 +182,17 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// 层叠顺序：纵向步骤轨道（由低到高）
+const stackSteps = [
+  { num: '1', title: '背景 / 边框', desc: '图层最底部', color: '#1a7fd4', text: '#125fa3' },
+  { num: '2', title: '负 z-index', desc: 'z-index < 0', color: '#1a7fd4', text: '#125fa3' },
+  { num: '3', title: '块级盒子', desc: '常规文档流', color: '#1a7fd4', text: '#125fa3' },
+  { num: '4', title: '浮动', desc: 'float 元素', color: '#1a7fd4', text: '#125fa3' },
+  { num: '5', title: '行内 / z-index: auto', desc: '行内内容与定位层', color: '#1a7fd4', text: '#125fa3' },
+  { num: '6', title: 'z-index ≥ 1', desc: '最高层', color: '#1a7fd4', text: '#125fa3' },
+]
+const stackY = (i: number) => 60 + i * 76
 
 const positionDemo = `<div class="card">
   <span class="badge">NEW</span>          <!-- absolute：贴到父元素右上角 -->

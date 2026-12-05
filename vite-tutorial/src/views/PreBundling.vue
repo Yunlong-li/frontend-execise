@@ -38,13 +38,62 @@
     </div>
 
     <div class="state-diagram">
-      <div class="state-box fulfilled">扫描到裸导入<br/><small>import _ from 'lodash'</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">预打包依赖<br/><small>CJS 转 ESM · 合并文件</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">输出单文件<br/><small>node_modules/.vite/deps/</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">重写源码 import<br/><small>指向预构建产物</small></div>
+      <svg
+        viewBox="0 0 960 360"
+        role="img"
+        aria-label="依赖预构建流程：扫描到裸导入、预打包依赖、输出单文件、重写源码 import"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="360" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="depY(0)"
+          x2="52"
+          :y2="depY(depSteps.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(step, i) in depSteps" :key="step.num">
+          <rect
+            x="88"
+            :y="depY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="depY(i) - 31" width="6" height="62" rx="3" fill="#646CFF" />
+          <circle cx="52" :cy="depY(i)" r="18" fill="#646CFF" />
+          <text
+            x="52"
+            :y="depY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ step.num }}</text>
+          <text
+            x="112"
+            :y="depY(i) - 9"
+            dominant-baseline="central"
+            fill="#3730a3"
+            font-size="16"
+            font-weight="700"
+          >{{ step.title }}</text>
+          <text
+            x="112"
+            :y="depY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <div class="highlight-box">
@@ -111,6 +160,16 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// 依赖预构建流程：纵向步骤轨道
+const depSteps = [
+  { num: '1', title: '扫描到裸导入', desc: "import _ from 'lodash'" },
+  { num: '2', title: '预打包依赖', desc: 'CJS 转 ESM · 合并文件' },
+  { num: '3', title: '输出单文件', desc: 'node_modules/.vite/deps/' },
+  { num: '4', title: '重写源码 import', desc: '指向预构建产物' },
+]
+
+const depY = (i: number) => 60 + i * 76
 
 const optimizeDepsConfig = `import { defineConfig } from 'vite'
 

@@ -11,15 +11,62 @@
       构建就是一条流水线，把「人类友好、机器难啃」的源码，加工成「机器高效、体积最小」的产物。</p>
     </div>
     <div class="state-diagram">
-      <div class="state-box fulfilled">源码<br/><small>TS · Vue · SCSS</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">转译 / 加载<br/><small>TS→JS · SFC→JS</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">打包依赖图<br/><small>合并 import</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">压缩 / Tree-shaking<br/><small>去无用 · 缩短</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">指纹化产物<br/><small>contenthash · dist</small></div>
+      <svg
+        viewBox="0 0 960 430"
+        role="img"
+        aria-label="构建流水线五步：源码、转译加载、打包依赖图、压缩与 Tree-shaking、指纹化产物"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="430" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="buildY(0)"
+          x2="52"
+          :y2="buildY(buildSteps.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(step, i) in buildSteps" :key="step.num">
+          <rect
+            x="88"
+            :y="buildY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="buildY(i) - 31" width="6" height="62" rx="3" :fill="buildColor" />
+          <circle cx="52" :cy="buildY(i)" r="18" :fill="buildColor" />
+          <text
+            x="52"
+            :y="buildY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ step.num }}</text>
+          <text
+            x="112"
+            :y="buildY(i) - 9"
+            dominant-baseline="central"
+            fill="#115e59"
+            font-size="16"
+            font-weight="700"
+          >{{ step.title }}</text>
+          <text
+            x="112"
+            :y="buildY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <!-- ===== 工具分工 ===== -->
@@ -105,6 +152,17 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// 构建流水线：纵向步骤轨道
+const buildSteps = [
+  { num: '1', title: '源码', desc: 'TS 类型 · .vue 单文件组件 · SCSS 样式' },
+  { num: '2', title: '转译 / 加载', desc: 'TS → JS · SFC → JS，Loader 逐个翻译' },
+  { num: '3', title: '打包依赖图', desc: '沿 import 递归解析，把模块合并成 Chunk' },
+  { num: '4', title: '压缩 / Tree-shaking', desc: '去掉未引用代码 · 缩短变量名 · Minify' },
+  { num: '5', title: '指纹化产物', desc: 'contenthash 命名，输出到 dist/' },
+]
+const buildColor = '#0d9488'
+const buildY = (i: number) => 60 + i * 76
 
 const distTree = `dist/
 ├─ index.html                      # 入口（内容小、易变）

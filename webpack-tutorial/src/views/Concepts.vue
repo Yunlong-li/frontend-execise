@@ -42,17 +42,62 @@
     <!-- ===== 一次构建流程 ===== -->
     <h2 class="section-title">🗺️ 一次构建在做什么</h2>
     <div class="state-diagram">
-      <div class="state-box fulfilled">入口 Entry<br/><small>main.js</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">递归解析依赖<br/><small>Loader 逐个翻译</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">依赖图<br/><small>Module Graph</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">按规则分组<br/><small>Chunk</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box fulfilled">生成 Asset<br/><small>main.js / index.css</small></div>
-      <span class="state-arrow">→</span>
-      <div class="state-box pending">输出 dist</div>
+      <svg
+        viewBox="0 0 960 480"
+        role="img"
+        aria-label="一次构建流程六步：入口 Entry、递归解析依赖、依赖图、按规则分组、生成 Asset、输出 dist"
+        style="width: 100%; height: auto; display: block"
+      >
+        <rect x="0" y="0" width="960" height="480" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+
+        <line
+          x1="52"
+          :y1="buildY(0)"
+          x2="52"
+          :y2="buildY(buildSteps.length - 1)"
+          stroke="#e2e8f0"
+          stroke-width="3"
+        />
+
+        <g v-for="(step, i) in buildSteps" :key="step.num">
+          <rect
+            x="88"
+            :y="buildY(i) - 31"
+            width="832"
+            height="62"
+            rx="14"
+            fill="#ffffff"
+            stroke="#e2e8f0"
+            stroke-width="1"
+          />
+          <rect x="88" :y="buildY(i) - 31" width="6" height="62" rx="3" :fill="buildColor" />
+          <circle cx="52" :cy="buildY(i)" r="18" :fill="buildColor" />
+          <text
+            x="52"
+            :y="buildY(i)"
+            text-anchor="middle"
+            dominant-baseline="central"
+            fill="#ffffff"
+            font-size="13"
+            font-weight="700"
+          >{{ step.num }}</text>
+          <text
+            x="112"
+            :y="buildY(i) - 9"
+            dominant-baseline="central"
+            fill="#155a96"
+            font-size="16"
+            font-weight="700"
+          >{{ step.title }}</text>
+          <text
+            x="112"
+            :y="buildY(i) + 14"
+            dominant-baseline="central"
+            fill="#475569"
+            font-size="14"
+          >{{ step.desc }}</text>
+        </g>
+      </svg>
     </div>
 
     <!-- ===== 一切皆模块 ===== -->
@@ -85,6 +130,18 @@
 
 <script setup lang="ts">
 import CodeRunner from '../components/CodeRunner.vue'
+
+// 一次构建流程：纵向步骤轨道
+const buildSteps = [
+  { num: '1', title: '入口 Entry', desc: 'main.js —— 依赖图的起点' },
+  { num: '2', title: '递归解析依赖', desc: 'Loader 逐个翻译，沿 import 向下遍历' },
+  { num: '3', title: '依赖图', desc: 'Module Graph：所有模块及其引用关系' },
+  { num: '4', title: '按规则分组', desc: '把模块合并成若干 Chunk' },
+  { num: '5', title: '生成 Asset', desc: 'main.js / index.css 等静态资源' },
+  { num: '6', title: '输出 dist', desc: '带指纹的产物写入 dist 目录' },
+]
+const buildColor = '#1c78c0'
+const buildY = (i: number) => 60 + i * 72
 
 const minimalConfig = `// webpack.config.js —— CommonJS 写法（Node 环境执行）
 const path = require('path')

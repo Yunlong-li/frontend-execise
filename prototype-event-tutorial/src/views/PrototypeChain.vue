@@ -85,6 +85,8 @@
 </template>
 
 <script setup lang="ts">
+import CodeRunner from '../components/CodeRunner.vue'
+
 const prototypeBasics = `// 📦 原型基础：每个对象都有原型
 const arr = [1, 2, 3]
 log('arr 的原型:', Object.getPrototypeOf(arr))

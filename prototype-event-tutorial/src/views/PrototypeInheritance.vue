@@ -150,6 +150,8 @@
 </template>
 
 <script setup lang="ts">
+import CodeRunner from '../components/CodeRunner.vue'
+
 // 继承演进 SVG：纵向步骤轨道
 const inheritSteps = [
   { num: '1', title: '原型链继承', desc: '子类 prototype 指向父类实例，引用类型属性被共享', color: '#6366f1', text: '#4338ca' },

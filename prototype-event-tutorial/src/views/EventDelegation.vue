@@ -140,6 +140,8 @@
 </template>
 
 <script setup lang="ts">
+import CodeRunner from '../components/CodeRunner.vue'
+
 // 事件委托流程 SVG：横向节点图
 const delegationNodes = [
   { title: '点击 li-3', desc: '用户点击列表中的某一项', x: 40, bg: '#eef2ff', border: '#c7d2fe', text: '#3730a3' },

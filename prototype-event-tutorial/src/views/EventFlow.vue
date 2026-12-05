@@ -150,6 +150,8 @@
 </template>
 
 <script setup lang="ts">
+import CodeRunner from '../components/CodeRunner.vue'
+
 // 事件三阶段 SVG：纵向步骤轨道
 const phaseSteps = [
   { num: '1', title: '捕获阶段', desc: 'window → ... → target：事件从祖先向下传递' },

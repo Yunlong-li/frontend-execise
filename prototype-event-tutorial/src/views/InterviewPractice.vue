@@ -77,6 +77,8 @@
 </template>
 
 <script setup lang="ts">
+import CodeRunner from '../components/CodeRunner.vue'
+
 const handwrittenNew = `// 🔥 手写 new 操作符
 function myNew(Constructor, ...args) {
   // 1. 创建一个空对象，链接到构造函数的 prototype

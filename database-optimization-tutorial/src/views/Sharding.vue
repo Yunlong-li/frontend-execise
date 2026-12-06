@@ -314,6 +314,11 @@
       但「过程必须可控」是绝对的。
     </div>
 
+    <div class="highlight-box">
+      <strong>💡 延伸：</strong>跨片聚合本身就很贵。如果业务能接受分钟级或 T+1 的延迟，
+      可以把聚合结果预计算到结果表，查询时不再扫所有分片 —— 见第 ⑫ 章「预聚合与结果表」。
+    </div>
+
     <h2 class="section-title">📐 小结</h2>
     <div class="highlight-box success">
       <p>· 分库分表是把一个问题换成一堆更难的问题。<strong>先证明你非分不可</strong>。</p>

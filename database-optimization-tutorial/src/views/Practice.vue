@@ -277,7 +277,7 @@
       清单的作用是保证<strong>你不跳步、不凭感觉</strong>。
     </div>
 
-    <h2 class="section-title">🎓 全教程小结</h2>
+    <h2 class="section-title">🎓 查询优化主线小结</h2>
     <div class="highlight-box success">
       <p>· <strong>索引原理（1）</strong>：B+ 树矮胖，点查高度决定一切；页分裂让随机主键膨胀 1.4 倍。</p>
       <p>· <strong>索引设计（2）</strong>：最左前缀；函数、隐式转换、前导通配、OR 会让索引失效；覆盖索引免回表。</p>
@@ -295,6 +295,12 @@
         而是<strong>学会用页读次数和行数去量化每一次代价</strong>。
         一旦你能量化，就不需要猜了 —— 你会知道瓶颈在哪、改哪一步、
         以及改完能好多少。</p>
+    </div>
+
+    <div class="highlight-box">
+      <strong>💡 延伸：</strong>本章解决的是「单条 SQL 怎么调快」。
+      如果多张表 join 本身就是业务常态、实时聚合成本太高，下一章讲怎么用预聚合结果表把计算提前 ——
+      以及怎么保证定时跑批的数据一致。
     </div>
   </div>
 </template>

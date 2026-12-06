@@ -153,6 +153,12 @@
       这一条能消掉读写分离 90% 的「数据没更新」类客诉。
     </div>
 
+    <div class="highlight-box">
+      <strong>💡 延伸：</strong>如果一条查询要 join 很多张表、实时算成本太高，
+      可以把计算提前到「结果表」。见第 ⑫ 章「预聚合与结果表」——
+      它讲清定时跑批、增量/全量、批次版本与读时兜底。
+    </div>
+
     <h2 class="section-title">🐌 复制延迟为什么会长</h2>
     <table class="data-table">
       <thead>

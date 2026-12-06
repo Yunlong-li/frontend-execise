@@ -11,13 +11,13 @@
 
     <div class="state-diagram">
       <svg
-        viewBox="0 0 960 520"
+        viewBox="0 0 960 560"
         role="img"
-        aria-label="数据库优化知识地图：中心为数据库优化，按查询基础、结构与事务、架构扩展、引擎与实战四个模块连接 11 个章节"
+        aria-label="数据库优化知识地图：中心为数据库优化，按查询基础、结构与事务、架构扩展、引擎与落地四个模块连接 12 个章节"
         style="width: 100%; height: auto; display: block"
       >
         <!-- 卡片底 -->
-        <rect x="0" y="0" width="960" height="520" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
+        <rect x="0" y="0" width="960" height="560" rx="20" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1" />
 
         <!-- 模块底色带 -->
         <rect
@@ -117,7 +117,7 @@
           dominant-baseline="central"
           fill="#cfe0ee"
           font-size="12.5"
-        >11 章 · 4 个模块</text>
+        >12 章 · 4 个模块</text>
       </svg>
     </div>
 
@@ -191,6 +191,7 @@
         <tr><td>⑨</td><td>分库分表与扩容</td><td>什么时候分、按什么分、怎么扩容</td></tr>
         <tr><td>⑩</td><td>主流数据库原理与选型</td><td>聚簇/堆表/LSM/列存，八大引擎的差异与选型</td></tr>
         <tr><td>⑪</td><td>实战：调到毫秒级</td><td>把前面所有招数用在一个真实案例上</td></tr>
+        <tr><td>⑫</td><td>预聚合与结果表</td><td>表太多时用定时跑批/预聚合，以及怎么保证批次一致</td></tr>
       </tbody>
     </table>
   </div>
@@ -254,10 +255,16 @@ const mindMap = `数据库优化
 │  ├─ 八个引擎 ── MySQL、PostgreSQL、Oracle、MongoDB、金仓、达梦、OceanBase、Impala
 │  ├─ 优化抓手 ── EXPLAIN / autovacuum / compaction / 分区 / 列存统计
 │  └─ 选型 ── 先看读写形态与一致性，再看生态与合规，最后看团队
-└─ ⑪ 实战：把慢 SQL 调到毫秒级
-   ├─ 现象 → 慢日志 → EXPLAIN → 定位瓶颈
-   ├─ 建联合索引 + 改写深分页
-   └─ 验证与回归 ── 优化前后必须能对拍
+├─ ⑪ 实战：把慢 SQL 调到毫秒级
+│  ├─ 现象 → 慢日志 → EXPLAIN → 定位瓶颈
+│  ├─ 建联合索引 + 改写深分页
+│  └─ 验证与回归 ── 优化前后必须能对拍
+└─ ⑫ 预聚合与结果表
+   ├─ 何时用 ── 表天然太多 / 多表 join / 跨片聚合
+   ├─ 方案 ── 定时跑批 / 物化视图 / CDC 流式 / OLAP / 读模型
+   ├─ 增量 vs 全量 ── 增量省成本，全量可自愈，混合最常见
+   ├─ 一致性 ── 同一快照 + 原子可见 + 版本号 + 幂等重跑
+   └─ 兜底 ── 迟到数据重算 / 对账 / 读时兜底
 `
 
 // 知识地图 SVG 思维导图：中心 → 4 个模块 → 各章节
@@ -265,7 +272,7 @@ const mapGroups = [
   { name: '查询基础', color: '#2563eb', bg: '#eff6ff', border: '#bfdbfe', text: '#1e40af' },
   { name: '结构与事务', color: '#0d9488', bg: '#f0fdfa', border: '#99f6e4', text: '#115e59' },
   { name: '架构扩展', color: '#d97706', bg: '#fffbeb', border: '#fde68a', text: '#92400e' },
-  { name: '引擎与实战', color: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
+  { name: '引擎与落地', color: '#7c3aed', bg: '#f5f3ff', border: '#ddd6fe', text: '#5b21b6' },
 ]
 
 const mapNodes = [
@@ -280,6 +287,7 @@ const mapNodes = [
   { num: '⑨', label: '分库分表与扩容', group: 2 },
   { num: '⑩', label: '主流数据库原理与选型', group: 3 },
   { num: '⑪', label: '实战：调到毫秒级', group: 3 },
+  { num: '⑫', label: '预聚合与结果表', group: 3 },
 ]
 
 // 每个模块包含的章节下标区间
@@ -287,7 +295,7 @@ const groupRanges = [
   { from: 0, to: 3 },
   { from: 4, to: 5 },
   { from: 6, to: 8 },
-  { from: 9, to: 10 },
+  { from: 9, to: 11 },
 ]
 
 const leafY = (i: number) => 38 + i * 44

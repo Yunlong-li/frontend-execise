@@ -61,6 +61,11 @@ const routes = [
     name: 'Practice',
     component: () => import('../views/Practice.vue'),
   },
+  {
+    path: '/preaggregation',
+    name: 'Preaggregation',
+    component: () => import('../views/Preaggregation.vue'),
+  },
   { path: '/:pathMatch(.*)*', redirect: '/' },
 ]
 

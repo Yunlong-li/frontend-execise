@@ -45,5 +45,6 @@ const navItems = [
   { path: '/sharding', icon: '⑨', label: '分库分表与扩容' },
   { path: '/database-engines', icon: '⑩', label: '主流数据库原理与选型' },
   { path: '/practice', icon: '⑪', label: '实战：调到毫秒级' },
+  { path: '/preaggregation', icon: '⑫', label: '预聚合与结果表' },
 ]
 </script>

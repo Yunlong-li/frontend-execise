@@ -1,9 +1,0 @@
-t1 raw          : [w]
-t1 hex          : 5b775d
-t1 includes \\w : false
-t1 length       : 3
-t2 raw          : [\w]
-t2 hex          : 5b5c775d
-t2 length       : 4
-String.raw t1   : [\w]
-String.raw t2   : [\\w]
